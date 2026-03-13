@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard | Smart City CMS</title>
+    <link rel="stylesheet" href="/static/style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;600;700&family=Syne:wght@700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+<nav class="topnav admin-nav">
+    <div class="logo">🏛️ Municipal Dashboard</div>
+    <div class="nav-links">
+        <a href="/admin-logout" class="btn-nav-logout">Logout</a>
+    </div>
+</nav>
+
+<div class="dashboard-page">
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+    {% for category, message in messages %}
+    <div class="flash flash-{{ category }}">{{ message|safe }}</div>
+    {% endfor %}
+    {% endif %}
+    {% endwith %}
+
+    <!-- Stats -->
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="stat-num">{{ total }}</div>
+            <div class="stat-label">Total Complaints</div>
+        </div>
+        <div class="stat-card stat-pending">
+            <div class="stat-num">{{ pending }}</div>
+            <div class="stat-label">Pending</div>
+        </div>
+        <div class="stat-card stat-solved">
+            <div class="stat-num">{{ solved }}</div>
+            <div class="stat-label">Solved</div>
+        </div>
+        <div class="stat-card stat-high">
+            <div class="stat-num">{{ high }}</div>
+            <div class="stat-label">High Priority</div>
+        </div>
+    </div>
+
+    <div class="table-wrap">
+        <h3 class="table-title">All Complaints <span class="table-sub">(sorted by priority: High → Medium → Low)</span></h3>
+
+        {% if complaints %}
+        <div class="table-scroll">
+        <table class="admin-table">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>User</th>
+                    <th>Complaint</th>
+                    <th>Location</th>
+                    <th>Department</th>
+                    <th>Priority</th>
+                    <th>Image</th>
+                    <th>Status</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for c in complaints %}
+                <tr class="row-priority-{{ c[5]|lower }} {% if c[7] == 'Solved' %}row-solved{% endif %}">
+                    <td><strong>#{{ c[0] }}</strong></td>
+                    <td>{{ c[1] }}</td>
+                    <td class="complaint-cell">{{ c[2] }}</td>
+                    <td>📍 {{ c[3] }}</td>
+                    <td>{{ c[4] }}</td>
+                    <td>
+                        <span class="badge priority-badge priority-{{ c[5]|lower }}">{{ c[5] }}</span>
+                    </td>
+                    <td>
+                        {% if c[6] %}
+                        <a href="/static/uploads/{{ c[6] }}" target="_blank">
+                            <img src="/static/uploads/{{ c[6] }}" class="thumb" alt="img">
+                        </a>
+                        {% else %}
+                        <span class="no-img">—</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <span class="badge status-badge status-{{ c[7]|lower }}">{{ c[7] }}</span>
+                    </td>
+                    <td>
+                        {% if c[7] == "Pending" %}
+                        <form action="/solve" method="post">
+                            <input type="hidden" name="id" value="{{ c[0] }}">
+                            <button type="submit" class="btn-solve">✓ Mark Solved</button>
+                        </form>
+                        {% else %}
+                        <span class="solved-tag">✅ Done</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        </div>
+        {% else %}
+        <div class="empty-state">
+            <div class="empty-icon">📭</div>
+            <h3>No complaints yet</h3>
+        </div>
+        {% endif %}
+    </div>
+</div>
+</body>
+</html>

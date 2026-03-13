@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Municipal Login | Smart City CMS</title>
+    <link rel="stylesheet" href="/static/style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;600;700&family=Syne:wght@700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+<nav class="topnav">
+    <div class="logo"><a href="/">🏙️ SmartCity CMS</a></div>
+    <div class="nav-links">
+        <a href="/">← Citizen Portal</a>
+    </div>
+</nav>
+
+<div class="form-page">
+    <div class="form-card admin-card">
+        <div class="form-icon">🏛️</div>
+        <h2>Municipal Login</h2>
+        <p class="form-sub">Authorized personnel only</p>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+        {% for category, message in messages %}
+        <div class="flash flash-{{ category }}">{{ message|safe }}</div>
+        {% endfor %}
+        {% endif %}
+        {% endwith %}
+
+        <form action="/dashboard" method="post">
+            <label>Username</label>
+            <input type="text" name="username" placeholder="Admin username" required>
+
+            <label>Password</label>
+            <input type="password" name="password" placeholder="Admin password" required>
+
+            <button type="submit" class="btn-admin">Access Dashboard →</button>
+        </form>
+    </div>
+</div>
+</body>
+</html>

@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Edit Complaint | Smart City CMS</title>
+    <link rel="stylesheet" href="/static/style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;600;700&family=Syne:wght@700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+<nav class="topnav">
+    <div class="logo"><a href="/">🏙️ SmartCity CMS</a></div>
+    <div class="nav-links">
+        <a href="/my-complaints">← My Complaints</a>
+        <a href="/logout" class="btn-nav-logout">Logout</a>
+    </div>
+</nav>
+
+<div class="form-page">
+    <div class="form-card wide-card">
+        <div class="form-icon">✏️</div>
+        <h2>Edit Complaint</h2>
+        <p class="form-sub">Complaint ID: <strong>#{{ complaint[0] }}</strong> — Priority will be recalculated automatically</p>
+
+        <div class="current-info">
+            <span class="badge priority-badge priority-{{ complaint[5]|lower }}">Current: {{ complaint[5] }} Priority</span>
+            <span class="badge status-badge status-{{ complaint[7]|lower }}">{{ complaint[7] }}</span>
+        </div>
+
+        <form action="/edit/{{ complaint[0] }}" method="post" enctype="multipart/form-data">
+
+            <label>Update Your Complaint</label>
+            <div class="textarea-wrap">
+                <textarea name="complaint" id="complaintText" rows="5" required>{{ complaint[2] }}</textarea>
+                <button type="button" class="mic-btn" onclick="startVoice()" title="Speak">
+                    🎤 <span id="micLabel">Speak</span>
+                </button>
+            </div>
+
+            <label>Location</label>
+            <input type="text" name="location" value="{{ complaint[3] }}" required>
+
+            <label>Update Image <span class="optional">(leave empty to keep existing)</span></label>
+            {% if complaint[6] %}
+            <div class="existing-image">
+                <p>Current image:</p>
+                <img src="/static/uploads/{{ complaint[6] }}" alt="Current Image">
+            </div>
+            {% endif %}
+            <div class="file-drop">
+                <input type="file" name="image" id="imageInput" accept="image/*" onchange="showFileName(this)">
+                <label for="imageInput" class="file-label">
+                    <span class="file-icon">📷</span>
+                    <span id="fileText">Click to upload new image</span>
+                </label>
+            </div>
+
+            <div class="btn-row">
+                <a href="/my-complaints" class="btn-secondary">Cancel</a>
+                <button type="submit" class="btn-primary">Update Complaint →</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+function startVoice() {
+    if (!('webkitSpeechRecognition' in window)) {
+        alert("Voice input not supported. Please use Chrome.");
+        return;
+    }
+    const recognition = new webkitSpeechRecognition();
+    recognition.lang = "en-IN";
+    document.getElementById("micLabel").textContent = "Listening...";
+    document.querySelector(".mic-btn").classList.add("recording");
+    recognition.start();
+    recognition.onresult = function(event) {
+        document.getElementById("complaintText").value = event.results[0][0].transcript;
+        document.getElementById("micLabel").textContent = "Speak";
+        document.querySelector(".mic-btn").classList.remove("recording");
+    };
+    recognition.onend = function() {
+        document.getElementById("micLabel").textContent = "Speak";
+        document.querySelector(".mic-btn").classList.remove("recording");
+    };
+}
+
+function showFileName(input) {
+    const name = input.files[0] ? input.files[0].name : "Click to upload new image";
+    document.getElementById("fileText").textContent = name;
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Complaints | Smart City CMS</title>
+    <link rel="stylesheet" href="/static/style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;600;700&family=Syne:wght@700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+<nav class="topnav">
+    <div class="logo"><a href="/">🏙️ SmartCity CMS</a></div>
+    <div class="nav-links">
+        <a href="/complaint" class="btn-nav-file">+ File New Complaint</a>
+        <a href="/logout" class="btn-nav-logout">Logout</a>
+    </div>
+</nav>
+
+<div class="dashboard-page">
+    <div class="dashboard-header">
+        <h2>My Complaints</h2>
+        <p>Logged in as <strong>{{ userid }}</strong></p>
+    </div>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+    {% for category, message in messages %}
+    <div class="flash flash-{{ category }}">{{ message|safe }}</div>
+    {% endfor %}
+    {% endif %}
+    {% endwith %}
+
+    {% if complaints %}
+    <div class="complaints-grid">
+        {% for c in complaints %}
+        <div class="complaint-card priority-{{ c[5]|lower }}">
+            <div class="c-header">
+                <div class="c-id">#{{ c[0] }}</div>
+                <div class="badges">
+                    <span class="badge priority-badge priority-{{ c[5]|lower }}">{{ c[5] }} Priority</span>
+                    <span class="badge status-badge status-{{ c[7]|lower }}">{{ c[7] }}</span>
+                </div>
+            </div>
+
+            <div class="c-body">
+                <p class="c-complaint">{{ c[2] }}</p>
+                <div class="c-meta">
+                    <span>📍 {{ c[3] }}</span>
+                    <span>🏢 {{ c[4] }}</span>
+                </div>
+                {% if c[6] %}
+                <div class="c-image">
+                    <img src="/static/uploads/{{ c[6] }}" alt="Complaint Image">
+                </div>
+                {% endif %}
+            </div>
+
+            <div class="c-footer">
+                {% if c[7] == "Pending" %}
+                <a href="/edit/{{ c[0] }}" class="btn-edit">✏️ Edit Complaint</a>
+                {% else %}
+                <span class="solved-tag">✅ Resolved by Municipal Team</span>
+                {% endif %}
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty-state">
+        <div class="empty-icon">📭</div>
+        <h3>No complaints filed yet</h3>
+        <p>Click the button below to report your first issue</p>
+        <a href="/complaint" class="btn-primary">+ File a Complaint</a>
+    </div>
+    {% endif %}
+</div>
+</body>
+</html>

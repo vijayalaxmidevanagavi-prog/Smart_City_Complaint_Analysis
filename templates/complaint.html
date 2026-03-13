@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>File Complaint | Smart City CMS</title>
+    <link rel="stylesheet" href="/static/style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;600;700&family=Syne:wght@700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+<nav class="topnav">
+    <div class="logo"><a href="/">🏙️ SmartCity CMS</a></div>
+    <div class="nav-links">
+        <a href="/my-complaints">My Complaints</a>
+        <a href="/logout" class="btn-nav-logout">Logout</a>
+    </div>
+</nav>
+
+<div class="form-page">
+    <div class="form-card wide-card">
+        <div class="form-icon">📋</div>
+        <h2>File a Complaint</h2>
+        <p class="form-sub">Logged in as <strong>{{ userid }}</strong></p>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+        {% for category, message in messages %}
+        <div class="flash flash-{{ category }}">{{ message|safe }}</div>
+        {% endfor %}
+        {% endif %}
+        {% endwith %}
+
+        <form action="/submit" method="post" enctype="multipart/form-data">
+
+            <label>Describe Your Complaint</label>
+            <div class="textarea-wrap">
+                <textarea name="complaint" id="complaintText" rows="5" placeholder="Describe the issue in detail..." required></textarea>
+                <button type="button" class="mic-btn" onclick="startVoice()" title="Speak your complaint">
+                    🎤 <span id="micLabel">Speak</span>
+                </button>
+            </div>
+
+            <label>Location of Issue</label>
+            <input type="text" name="location" placeholder="e.g. MG Road, Near Bus Stop 12" required>
+
+            <label>Upload Image <span class="optional">(optional)</span></label>
+            <div class="file-drop" id="fileDrop">
+                <input type="file" name="image" id="imageInput" accept="image/*" onchange="showFileName(this)">
+                <label for="imageInput" class="file-label">
+                    <span class="file-icon">📷</span>
+                    <span id="fileText">Click to upload or drag an image here</span>
+                </label>
+            </div>
+
+            <button type="submit" class="btn-primary">Submit Complaint →</button>
+        </form>
+    </div>
+</div>
+
+<script>
+function startVoice() {
+    if (!('webkitSpeechRecognition' in window)) {
+        alert("Voice input not supported in your browser. Please use Chrome.");
+        return;
+    }
+    const recognition = new webkitSpeechRecognition();
+    recognition.lang = "en-IN";
+    recognition.continuous = false;
+    recognition.interimResults = false;
+
+    document.getElementById("micLabel").textContent = "Listening...";
+    document.querySelector(".mic-btn").classList.add("recording");
+
+    recognition.start();
+
+    recognition.onresult = function(event) {
+        document.getElementById("complaintText").value = event.results[0][0].transcript;
+        document.getElementById("micLabel").textContent = "Speak";
+        document.querySelector(".mic-btn").classList.remove("recording");
+    };
+
+    recognition.onerror = function() {
+        document.getElementById("micLabel").textContent = "Speak";
+        document.querySelector(".mic-btn").classList.remove("recording");
+        alert("Could not capture voice. Please try again.");
+    };
+
+    recognition.onend = function() {
+        document.getElementById("micLabel").textContent = "Speak";
+        document.querySelector(".mic-btn").classList.remove("recording");
+    };
+}
+
+function showFileName(input) {
+    const name = input.files[0] ? input.files[0].name : "Click to upload or drag an image here";
+    document.getElementById("fileText").textContent = name;
+}
+</script>
+</body>
+</html>
